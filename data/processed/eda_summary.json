@@ -1,0 +1,38 @@
+{
+  "dataset": {
+    "raw_rows": 541910,
+    "cleaned_rows": 396470,
+    "date_range_start": "2010-12-01",
+    "date_range_end": "2011-12-09",
+    "unique_customers": 4334,
+    "unique_products": 3660,
+    "unique_countries": 37,
+    "total_revenue_gbp": 8767752.65
+  },
+  "rfm": {
+    "total_customers_scored": 4334,
+    "segments": {
+      "Potential Loyalists": 1079,
+      "Loyal Customers": 1013,
+      "Champions": 932,
+      "At Risk": 769,
+      "Lost": 541
+    }
+  },
+  "features": {
+    "total_feature_columns": 36,
+    "silver_layer_rows": 218251,
+    "rolling_windows": [
+      7,
+      14,
+      30
+    ],
+    "lag_periods": [
+      1,
+      7,
+      14
+    ],
+    "weather_features_included": true,
+    "holiday_flags_included": true
+  }
+}
