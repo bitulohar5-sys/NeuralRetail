@@ -5,7 +5,7 @@ __pycache__/
 
 *.csv
 *.xlsx
-*.parquet
+
 logs/
 mlruns/
 .mlflow/
