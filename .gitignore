@@ -2,8 +2,7 @@ __pycache__/
 *.pyc
 .env
 .venv/
-data/raw/
-data/processed/
+
 *.csv
 *.xlsx
 *.parquet
