@@ -1,4 +1,4 @@
-
+version: "3.8"
 
 services:
 
@@ -13,76 +13,41 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER}"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   redis:
     image: redis:8
     container_name: neuralretail_redis
     ports:
       - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
 
   mlflow:
     image: ghcr.io/mlflow/mlflow:v2.13.0
     container_name: neuralretail_mlflow
     ports:
       - "5000:5000"
-    environment:
-      MLFLOW_TRACKING_URI: sqlite:///mlflow.db
+
+    volumes:
+      - ./mlruns:/mlruns   # 🔥 IMPORTANT
+
     command: >
       mlflow server
+      --backend-store-uri sqlite:////mlruns/mlflow.db
+      --default-artifact-root /mlruns
       --host 0.0.0.0
-      --port 5000
-      --backend-store-uri sqlite:///mlflow.db
-      --default-artifact-root /mlflow/artifacts
-    volumes:
-      - mlflow_data:/mlflow
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   airflow:
     image: apache/airflow:2.9.0
     container_name: neuralretail_airflow
     environment:
       AIRFLOW__CORE__EXECUTOR: LocalExecutor
-      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres/${POSTGRES_DB}
-      AIRFLOW__CORE__FERNET_KEY: ''
-      AIRFLOW__CORE__DAGS_ARE_PAUSED_AT_CREATION: 'true'
-      AIRFLOW__CORE__LOAD_EXAMPLES: 'false'
-      _AIRFLOW_DB_UPGRADE: 'true'
-      _AIRFLOW_WWW_USER_CREATE: 'true'
-      _AIRFLOW_WWW_USER_USERNAME: ${AIRFLOW_ADMIN_USER}
-      _AIRFLOW_WWW_USER_PASSWORD: ${AIRFLOW_ADMIN_PASSWORD}
     ports:
       - "8080:8080"
-    volumes:
-      - ./src:/opt/airflow/dags
-      - airflow_logs:/opt/airflow/logs
-    command: standalone
-    depends_on:
-      postgres:
-        condition: service_healthy
 
   streamlit:
-    build:
-      context: .
+    build: .
     container_name: neuralretail_streamlit
     ports:
       - "8501:8501"
 
 volumes:
   postgres_data:
-  redis_data:
-  mlflow_data:
-  airflow_logs:
